@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "description": "Vertix — Frosted-glass Commerce Admin Dashboard & Live Glassy Checkout v2 Studio for Web, macOS, Windows, Linux, Android, and iOS.",
   "main": "desktop/main.js",
-  "author": "Vertix Studio",
+  "author": "Vertix Studio <azbaga71@gmail.com>",
+  "homepage": "https://bafalaaz.github.io/vertix-glassy-admin/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bafalaAz/vertix-glassy-admin.git"
+  },
   "license": "MIT",
   "scripts": {
     "desktop:dev": "electron .",
@@ -16,14 +21,12 @@
     "mobile:ios": "npm run mobile:prepare && npx cap add ios && npx cap sync ios"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
-  },
-  "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0",
-    "@capacitor/ios": "^6.2.0"
+    "@capacitor/ios": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "com.vertix.glassyadmin",

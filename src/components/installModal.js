@@ -118,27 +118,35 @@ export function renderInstallModal() {
         </div>
 
         <!-- All 6 Supported Platforms Overview -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(145px, 1fr));gap:9px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(145px, 1fr));gap:9px;margin-bottom:14px;">
           ${[
-            ['macOS', '.dmg + Safari Dock'],
-            ['Windows', '.exe NSIS + Edge PWA'],
-            ['Linux', '.AppImage / .deb'],
-            ['Android', '.apk + Chrome PWA'],
-            ['iPhone / iOS', 'Capacitor + Safari App'],
-            ['Webpage', 'Public HTTPS Review'],
+            ['macOS', '.dmg + Safari Dock', 'https://github.com/bafalaAz/vertix-glassy-admin/releases/latest'],
+            ['Windows', '.exe NSIS + Edge PWA', 'https://github.com/bafalaAz/vertix-glassy-admin/releases/latest'],
+            ['Linux', '.AppImage / .deb', 'https://github.com/bafalaAz/vertix-glassy-admin/releases/latest'],
+            ['Android', '.apk + Chrome PWA', 'https://github.com/bafalaAz/vertix-glassy-admin/releases/latest'],
+            ['iPhone / iOS', 'Xcode + Safari App', 'https://github.com/bafalaAz/vertix-glassy-admin/releases/latest'],
+            ['Webpage', 'Public HTTPS Review', 'https://bafalaaz.github.io/vertix-glassy-admin/'],
           ]
             .map(
-              ([os, fmt]) => `
-              <div class="g-subcard" style="padding:10px 11px;">
+              ([os, fmt, href]) => `
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="g-subcard" style="padding:10px 11px;display:block;transition:transform 0.16s ease, background 0.16s ease;">
                 <div style="font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;">
                   <span>${os}</span>
                   <span style="width:7px;height:7px;border-radius:50%;background:var(--ok-dot);"></span>
                 </div>
                 <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${fmt}</div>
-              </div>
+              </a>
             `
             )
             .join('')}
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <a href="https://github.com/bafalaAz/vertix-glassy-admin/releases/latest" target="_blank" rel="noopener noreferrer" class="g-btn-primary" style="text-decoration:none;">
+            ${icon('download')}
+            <span>Download Native Installers (macOS / Win / Linux / Android)</span>
+            ${icon('arrowUpRight')}
+          </a>
         </div>
 
         <!-- Share Link with Manager -->

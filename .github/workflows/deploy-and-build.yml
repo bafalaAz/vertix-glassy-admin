@@ -42,6 +42,8 @@ jobs:
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -139,14 +141,25 @@ jobs:
 
       - name: Build iOS Simulator app (unsigned verification)
         run: |
-          xcodebuild \
-            -workspace ios/App/App.xcworkspace \
-            -scheme App \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -derivedDataPath ios-build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -sdk iphonesimulator \
+              -configuration Debug \
+              -derivedDataPath ios-build \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -sdk iphonesimulator \
+              -configuration Debug \
+              -derivedDataPath ios-build \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          fi
           zip -r Vertix-Admin-iOS-Xcode.zip ios
 
       - name: Upload iOS Xcode project archive
