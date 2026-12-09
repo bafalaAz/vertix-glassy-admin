@@ -1,0 +1,77 @@
+{
+  "name": "vertix-glassy-admin",
+  "version": "1.0.0",
+  "description": "Vertix — Frosted-glass Commerce Admin Dashboard & Live Glassy Checkout v2 Studio for Web, macOS, Windows, Linux, Android, and iOS.",
+  "main": "desktop/main.js",
+  "author": "Vertix Studio",
+  "license": "MIT",
+  "scripts": {
+    "desktop:dev": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "mobile:prepare": "node scripts/prepare-mobile-www.mjs",
+    "mobile:sync": "npm run mobile:prepare && npx cap sync",
+    "mobile:android": "npm run mobile:prepare && npx cap add android && npx cap sync android",
+    "mobile:ios": "npm run mobile:prepare && npx cap add ios && npx cap sync ios"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  },
+  "build": {
+    "appId": "com.vertix.glassyadmin",
+    "productName": "Vertix Admin",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "styles/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "desktop/**/*",
+      "!dist-desktop",
+      "!www",
+      "!android",
+      "!ios"
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "assets/icons/icon-1024.png",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "dmg": {
+      "title": "Vertix Admin",
+      "window": { "width": 560, "height": 380 }
+    },
+    "win": {
+      "icon": "assets/icons/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "icon": "assets/icons/icon-512.png",
+      "category": "Office",
+      "target": ["AppImage", "deb"]
+    }
+  }
+}

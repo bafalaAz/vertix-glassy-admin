@@ -1,0 +1,175 @@
+name: Deploy Web PWA & Build All Platforms
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      build_native:
+        description: 'Build macOS, Windows, Linux, Android, and iOS native packages'
+        type: boolean
+        default: true
+      create_release:
+        description: 'Publish all built installers to a GitHub Release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-builds
+  cancel-in-progress: false
+
+jobs:
+  # 1. Public Webpage & Cross-Platform Installable PWA (GitHub Pages)
+  deploy-web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage static PWA bundle
+        run: |
+          mkdir -p _site
+          cp index.html manifest.webmanifest sw.js _site/
+          cp -r styles src assets _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 2. Native Desktop Apps: macOS (.dmg/.zip), Windows (.exe), Linux (.AppImage/.deb)
+  build-desktop:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' && inputs.build_native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos
+            script: build:mac
+          - os: windows-latest
+            platform: windows
+            script: build:win
+          - os: ubuntu-latest
+            platform: linux
+            script: build:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build ${{ matrix.platform }} desktop installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run ${{ matrix.script }}
+
+      - name: Upload ${{ matrix.platform }} binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: |
+            dist-desktop/*.dmg
+            dist-desktop/*.zip
+            dist-desktop/*.exe
+            dist-desktop/*.AppImage
+            dist-desktop/*.deb
+
+  # 3. Native Android App (.apk via Capacitor + Gradle)
+  build-android:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' && inputs.build_native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies & sync Capacitor Android
+        run: |
+          npm install
+          npm run mobile:android
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Vertix-Admin-Android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-android-apk
+          path: Vertix-Admin-Android.apk
+
+  # 4. Native iOS Capacitor Xcode Project + Simulator Build
+  build-ios:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' && inputs.build_native
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies & generate Capacitor iOS project
+        run: |
+          npm install
+          npm run mobile:ios
+
+      - name: Build iOS Simulator app (unsigned verification)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath ios-build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          zip -r Vertix-Admin-iOS-Xcode.zip ios
+
+      - name: Upload iOS Xcode project archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-ios-xcode
+          path: Vertix-Admin-iOS-Xcode.zip
+
+  # 5. Publish Public GitHub Release with All Platform Downloads
+  publish-release:
+    needs: [build-desktop, build-android, build-ios]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create Public GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: Vertix Glassy Admin ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          generate_release_notes: true
+          files: release-files/*

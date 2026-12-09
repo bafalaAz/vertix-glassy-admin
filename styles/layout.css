@@ -1,0 +1,729 @@
+/* ==========================================================================
+   Vertix Glassy Layout Shell — Backdrop, Topbar, Left Rail, Main Panel, Dock
+   ========================================================================== */
+
+/* Full-bleed photographic backdrop + ambient orbs */
+.gp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gp-backdrop-img {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  transition: background-image 0.55s ease, filter 0.45s ease;
+  /* Fallback rich editorial warm interior gradient before/if image loads */
+  background-color: #d6cdc1;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 248, 236, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(195, 168, 139, 0.72) 0%, transparent 50%),
+    radial-gradient(circle at 52% 84%, rgba(140, 114, 92, 0.58) 0%, transparent 55%),
+    linear-gradient(125deg, #c6b7a4 0%, #dfd5c7 46%, #b9a48d 100%);
+}
+
+.gp-backdrop-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop-tint);
+  transition: background 0.4s ease;
+}
+
+.gp-ambient-orbs {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gp-ambient-orbs.is-hidden {
+  opacity: 0;
+}
+
+.gp-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.34;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+
+.gp-orb-1 {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: 12%;
+  background: radial-gradient(circle, var(--accent-light), transparent 70%);
+}
+
+.gp-orb-2 {
+  width: 520px;
+  height: 520px;
+  bottom: -140px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(245, 210, 175, 0.85), transparent 72%);
+  animation-delay: -6s;
+  animation-duration: 22s;
+}
+
+.gp-orb-3 {
+  width: 340px;
+  height: 340px;
+  top: 42%;
+  left: 55%;
+  background: radial-gradient(circle, rgba(160, 198, 255, 0.52), transparent 72%);
+  animation-delay: -11s;
+  animation-duration: 25s;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+  100% { transform: translate3d(-22px, 24px, 0) scale(0.96); }
+}
+
+.gp-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Outer Shell Framing (balanced symmetrical centering + iOS/Android safe-area insets) */
+.gp-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding:
+    calc(18px + env(safe-area-inset-top, 0px))
+    calc(28px + env(safe-area-inset-right, 0px))
+    calc(104px + env(safe-area-inset-bottom, 0px))
+    calc(28px + env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native macOS Electron frameless window traffic-light clearance */
+.is-electron .g-topbar {
+  -webkit-app-region: drag;
+}
+.is-electron .g-topbar button,
+.is-electron .g-topbar .g-brand,
+.is-electron .g-topbar input {
+  -webkit-app-region: no-drag;
+}
+.is-electron.is-macos .gp-shell {
+  padding-top: 38px;
+}
+
+[data-density="compact"] .gp-shell {
+  padding: 14px 22px 92px 22px;
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Floating Top Pill Bar (.g-topbar)
+   -------------------------------------------------------------------------- */
+.g-topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto minmax(340px, 560px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--chrome-glass);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--chrome-border);
+  box-shadow: 0 14px 36px -12px rgba(24, 18, 12, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: var(--chrome-text);
+}
+
+.g-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  padding-right: 8px;
+}
+
+.g-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -4px rgba(var(--accent-rgb), 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.g-brand:hover .g-brand-badge {
+  transform: scale(1.06);
+}
+
+.g-brand-badge svg {
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+
+.g-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.g-brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.g-brand-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+}
+
+/* Central Frosted Status Ticker Pill (.g-ask) */
+.g-ask {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(28, 22, 18, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  min-width: 0;
+}
+
+.g-iridescent-orb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background:
+    radial-gradient(circle at 32% 28%, #ffffff 0%, #c8dcff 24%, #8a7bff 58%, #2a2452 100%);
+  box-shadow:
+    0 0 14px rgba(145, 168, 255, 0.65),
+    inset -3px -3px 6px rgba(32, 20, 72, 0.55),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.85);
+  animation: orbPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+  50% { transform: scale(1.07) rotate(12deg); filter: hue-rotate(24deg); }
+}
+
+.g-ticker-text {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.g-ticker-text.is-fading {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.g-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.g-timer-pill svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.88;
+}
+
+/* Topbar Right Controls */
+.g-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.g-chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.g-chrome-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+.g-chrome-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.g-bag-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #181715;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.26);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.g-bag-btn:hover {
+  transform: scale(1.06);
+}
+
+.g-bag-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.g-bag-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+}
+
+/* --------------------------------------------------------------------------
+   Stage + Floating Left Vertical Glass Rail (.g-rail) + Main Container
+   -------------------------------------------------------------------------- */
+.g-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Left Vertical Pill Rail cleanly aligned alongside main.g-panel (zero overlap) */
+.g-rail {
+  position: sticky;
+  top: 108px;
+  z-index: 35;
+  width: 54px;
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--chrome-glass);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--chrome-border);
+  box-shadow: 0 16px 38px -10px rgba(24, 18, 12, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.g-rail-ind {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(18, 14, 10, 0.32);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.g-rail-btn {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.84);
+  transition: color 0.22s ease, transform 0.18s ease;
+}
+
+.g-rail-btn:hover {
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.g-rail-btn.is-active {
+  color: #181715;
+}
+
+.g-rail-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.g-rail-sep {
+  width: 22px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 2px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.g-rail-tooltip {
+  position: absolute;
+  left: 54px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(20, 18, 16, 0.88);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.g-rail-btn:hover .g-rail-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Main Frosted Glass Panel (main.g-panel) */
+.g-panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-panel);
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow), inset 0 1px 0 var(--panel-inset);
+  padding: 28px 30px 34px;
+  overflow: hidden;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+[data-density="compact"] .g-panel {
+  padding: 20px 22px 26px;
+}
+
+/* Cursor-tracking radial spotlight (identical mechanic to Glassy Checkout v2) */
+.g-panel-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    680px circle at var(--mx, 48%) var(--my, 28%),
+    var(--spotlight-color),
+    transparent 62%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.g-panel.no-spotlight .g-panel-light {
+  opacity: 0;
+}
+
+.g-panel-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+[data-density="compact"] .g-panel-inner {
+  gap: 16px;
+}
+
+/* Panel Header */
+.g-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.g-panel-title-wrap h1 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.g-panel-subtitle {
+  margin-top: 5px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.g-header-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom Floating Dark Frosted Dock (.g-dock)
+   -------------------------------------------------------------------------- */
+.g-dock-wrap {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  max-width: calc(100vw - 16px);
+}
+
+.g-dock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--chrome-glass-strong);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 20px 48px -12px rgba(18, 12, 8, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.g-dock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.g-dock-item:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.g-dock-item.is-active {
+  background: #ffffff;
+  color: #181715;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.34);
+}
+
+.g-dock-item.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.g-dock-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ok-dot);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.g-dock-check svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+
+.g-dock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-light);
+}
+
+.g-dock-item.is-active .g-dock-dot {
+  background: var(--accent);
+}
+
+.g-dock-shield {
+  width: 38px;
+  height: 38px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #181715;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.g-dock-shield:hover {
+  transform: scale(1.07);
+}
+
+.g-dock-shield svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .gp-shell {
+    padding: 14px 16px 96px 16px;
+  }
+
+  .g-rail {
+    display: none;
+  }
+
+  .g-topbar {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+
+  .g-brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .gp-shell {
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(96px + env(safe-area-inset-bottom, 0px))
+      calc(12px + env(safe-area-inset-left, 0px));
+    gap: 12px;
+  }
+
+  .g-topbar {
+    position: relative;
+    top: 0;
+    grid-template-columns: 1fr auto;
+    border-radius: 22px;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .g-ask {
+    grid-column: 1 / -1;
+    order: 3;
+    padding: 5px 8px;
+  }
+
+  .g-btn-label-desktop {
+    display: none;
+  }
+
+  .g-chrome-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .g-bag-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .g-panel {
+    padding: 16px 14px 22px;
+    border-radius: 24px;
+  }
+
+  .g-dock {
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: calc(100vw - 16px);
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
+  .g-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .g-dock-item {
+    padding: 8px 10px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .g-dock-check,
+  .g-dock-dot,
+  .g-dock-shield {
+    display: none;
+  }
+}

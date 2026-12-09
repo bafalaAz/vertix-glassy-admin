@@ -1,0 +1,19 @@
+{
+  "appId": "com.vertix.glassyadmin",
+  "appName": "Vertix Admin",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#d6cdc1",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "backgroundColor": "#d6cdc1",
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
