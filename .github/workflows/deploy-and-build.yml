@@ -27,6 +27,7 @@ concurrency:
 jobs:
   # 1. Public Webpage & Cross-Platform Installable PWA (GitHub Pages)
   deploy-web:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
